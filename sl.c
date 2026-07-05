@@ -99,13 +99,13 @@ int main(int argc, char *argv[])
 
     for (x = COLS - 1; ; --x) {
         if (LOGO == 1) {
-            if (add_sl(x) == ERR) break;
+            if (add_sl(x) == ERR) x = COLS - 1;
         }
         else if (C51 == 1) {
-            if (add_C51(x) == ERR) break;
+            if (add_C51(x) == ERR) x = COLS - 1;
         }
         else {
-            if (add_D51(x) == ERR) break;
+            if (add_D51(x) == ERR) x = COLS - 1;
         }
         getch();
         refresh();
@@ -135,6 +135,7 @@ int add_sl(int x)
         = {LCAR1, LCAR2, LCAR3, LCAR4, LCAR5, LCAR6, DELLN};
 
     int i, y, py1 = 0, py2 = 0, py3 = 0;
+    int n, carx, pyn;
 
     if (x < - LOGOLENGTH)  return ERR;
     y = LINES / 2 - 3;
@@ -148,6 +149,17 @@ int add_sl(int x)
         my_mvaddstr(y + i + py1, x + 21, coal[i]);
         my_mvaddstr(y + i + py2, x + 42, car[i]);
         my_mvaddstr(y + i + py3, x + 63, car[i]);
+    }
+    /* Draw infinite trailing cars */
+    for (n = 0, carx = x + 84; carx < COLS; ++n, carx += 21) {
+        pyn = (FLY == 1) ? (n + 4) * 2 : 0;
+        for (i = 0; i <= LOGOHEIGHT; ++i) {
+            my_mvaddstr(y + i + pyn, carx, car[i]);
+        }
+        if (ACCIDENT == 1) {
+            add_man(y + 1 + pyn, carx + 3);
+            add_man(y + 1 + pyn, carx + 11);
+        }
     }
     if (ACCIDENT == 1) {
         add_man(y + 1, x + 14);
@@ -179,6 +191,7 @@ int add_D51(int x)
            COAL06, COAL07, COAL08, COAL09, COAL10, COALDEL};
 
     int y, i, dy = 0;
+    int n, carx, dyn;
 
     if (x < - D51LENGTH)  return ERR;
     y = LINES / 2 - 5;
@@ -190,6 +203,13 @@ int add_D51(int x)
     for (i = 0; i <= D51HEIGHT; ++i) {
         my_mvaddstr(y + i, x, d51[(D51LENGTH + x) % D51PATTERNS][i]);
         my_mvaddstr(y + i + dy, x + 53, coal[i]);
+    }
+    /* Draw infinite trailing coal cars */
+    for (n = 0, carx = x + 83; carx < COLS; ++n, carx += 30) {
+        dyn = (FLY == 1) ? (n + 2) : 0;
+        for (i = 0; i <= D51HEIGHT; ++i) {
+            my_mvaddstr(y + i + dyn, carx, coal[i]);
+        }
     }
     if (ACCIDENT == 1) {
         add_man(y + 2, x + 43);
@@ -279,6 +299,7 @@ void add_smoke(int y, int x)
                                  2,  2, 2, 3, 3, 3             };
     int i;
 
+    if (sum >= 1000) sum = 0;
     if (x % 4 == 0) {
         for (i = 0; i < sum; ++i) {
             my_mvaddstr(S[i].y, S[i].x, Eraser[S[i].ptrn]);
